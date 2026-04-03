@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="id">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width,initial-scale=1" />
+<title>CAT KecerdasanA2 — Persona Research & Consulting</title>
+<style>
+/* THEME: LUXURY BOUTIQUE */
+:root {
+    --primary: #1a1a2e;
+    --accent: #c5a059;
+    --bg: #f8f7f2;
+    --text: #1a1a2e;
+}
+
+*{box-sizing:border-box}
+html,body{height:100%;background:var(--bg);margin:0;font-family:'Segoe UI',Arial,sans-serif;color:var(--text);overflow-x:hidden}
+
+/* PROTEKSI KONTEN */
+.proteksi-aktif { -webkit-user-select:none; user-select:none; }
+
+.wrap{max-width:900px;margin:0 auto;padding:15px;display:grid;gap:15px}
+header{display:flex;justify-content:space-between;align-items:center;border-bottom:2px solid var(--accent);padding-bottom:10px}
+.logo{width:50px;height:50px;background:var(--primary);color:var(--accent);border-radius:10px;display:flex;align-items:center;justify-content:center;font-weight:800;border:1px solid var(--accent)}
+
+.card{background:white;padding:20px;border-radius:15px;box-shadow:0 4px 15px rgba(0,0,0,0.05);border:1px solid rgba(197,160,89,0.2)}
+
+/* LOGIN CARD - DISESUAIKAN UKURANNYA */
+.login-card {
+    max-width: 420px;
+    margin: 60px auto;
+    text-align: center;
+    padding: 30px;
+}
+
+.btn{background:var(--primary);color:var(--accent);border:1px solid var(--accent);border-radius:8px;padding:12px 20px;cursor:pointer;font-weight:700;transition:0.3s;width:100%}
+.btn:active{transform:scale(0.98)}
+
+.exam-area{display:none;gap:15px;flex-direction:column}
+.nav-grid{display:grid;grid-template-columns:repeat(5,1fr);gap:8px;margin-top:10px}
+.navbtn{padding:10px;border:1px solid #ddd;border-radius:8px;background:white;cursor:pointer;font-size:12px}
+.navbtn.answered{background:rgba(197,160,89,0.2);border-color:var(--accent)}
+.navbtn.active{background:var(--primary) !important;color:var(--accent) !important}
+
+.opt{border:1px solid #eee;border-radius:10px;padding:12px;margin-top:10px;cursor:pointer;display:flex;gap:10px;transition:0.2s;background:#fff}
+.opt.selected{background:rgba(197,160,89,0.1);border-color:var(--accent)}
+
+@media print {
+    .no-print { display: none !important; }
+    body { background: white; }
+    .card { box-shadow: none; border: 1px solid #ccc; }
+}
+</style>
+</head>
+<body oncontextmenu="return false">
+
+<div class="wrap proteksi-aktif">
+    <header>
+        <div style="display:flex;gap:10px;align-items:center">
+            <div class="logo">PRC</div>
+            <div style="font-weight:700;font-size:14px">CAT KECERDASAN A2</div>
+        </div>
+        <div id="timer" style="font-weight:800;color:var(--primary);font-size:18px">40:00</div>
+    </header>
+
+    <div id="prescreen" class="card login-card">
+        <h2 style="color:var(--primary); margin:0; font-size:22px">Portal Simulasi</h2>
+        <p style="font-size:13px;color:#666;margin-bottom:20px">Persona Research & Consulting</p>
+        <div style="text-align:left; font-size:11px; font-weight:700; color:var(--primary); margin-bottom:5px; letter-spacing:1px">NAMA LENGKAP</div>
+        <input id="nameInput" type="text" placeholder="Masukkan nama..." style="width:100%;padding:12px;margin-bottom:20px;border-radius:8px;border:1px solid var(--accent);font-size:15px; -webkit-user-select: text; user-select: text;">
+        <button class="btn" onclick="startExam()">MULAI UJIAN</button>
+    </div>
+
+    <div id="examMain" class="exam-area">
+        <div class="card">
+            <div style="font-size:12px;color:#888;margin-bottom:5px">Soal <span id="qNo">1</span> / 50</div>
+            <div id="qText" style="font-weight:700;line-height:1.5;min-height:60px;font-size:18px"></div>
+            <div id="options"></div>
+            <div style="display:flex;gap:10px;margin-top:25px" class="no-print">
+                <button class="btn" style="background:#eee;color:#333;border:0" onclick="prevQ()">Kembali</button>
+                <button class="btn" onclick="nextQ()">Lanjut</button>
+            </div>
+        </div>
+        
+        <div class="card no-print">
+            <div style="font-weight:700;font-size:14px;text-align:center;margin-bottom:10px">Navigasi Soal</div>
+            <div id="navGrid" class="nav-grid"></div>
+            <button class="btn" style="margin-top:20px;background:#ef4444;color:white;border:0" onclick="finishExam()">Selesai</button>
+        </div>
+    </div>
+
+    <div id="resultScreen" style="display:none">
+        <div class="card" style="text-align:center;border:2px solid var(--accent);margin-bottom:20px">
+            <h2 style="margin:0">HASIL EVALUASI</h2>
+            <div id="resName" style="font-weight:700;margin:10px 0;font-size:20px"></div>
+            <div style="font-size:12px;color:#666;letter-spacing:1px">SKOR AKHIR</div>
+            <div id="resScore" style="font-size:80px;font-weight:900;color:var(--primary)">0</div>
+            <p id="stats" style="font-size:14px; color:#555; margin-bottom:15px"></p>
+            <button class="btn no-print" style="margin-top:5px; width:auto;" onclick="window.print()">Simpan / Cetak PDF</button>
+        </div>
+        <div id="pembahasanArea"></div>
+    </div>
+</div>
+
+<script>
+const items = [
+{q:"Kata yang paling tepat menggantikan frasa 'bersifat sementara dan mudah berubah' adalah …",c:["permanen","fluktuatif","konsisten","absolut","final"],a:1,e:"Fluktuatif berarti keadaan yang tidak tetap dan mudah berubah."},
+{q:"Antonim paling tepat dari kata 'konvergen' adalah …",c:["terpusat","menyatu","divergen","linear","sinkron"],a:2,e:"Konvergen (menyatu) >< Divergen (menyebar)."},
+{q:"Dalam konteks kebijakan publik, istilah 'diskresi' merujuk pada …",c:["penyalahgunaan","wewenang mengambil keputusan","pelimpahan","pembatalan","pelanggaran"],a:1,e:"Diskresi adalah wewenang pejabat mengambil keputusan sendiri dalam hal tertentu."},
+{q:"Padanan kata yang paling mendekati makna 'redundan' adalah …",c:["esensial","berulang","ringkas","kritis","primer"],a:1,e:"Redundan berarti berlebihan atau terjadi pengulangan yang tidak diperlukan."},
+{q:"Kalimat yang paling logis adalah …",c:["Efisiensi meningkat karena sumber daya diperluas tanpa batas.","Program ditunda meskipun target telah tercapai.","Evaluasi dilakukan agar kesalahan yang sama tidak terulang.","Kebijakan dihapus supaya dampaknya terasa.","Pengawasan dikurangi demi meningkatkan akuntabilitas."],a:2,e:"Evaluasi bertujuan mengidentifikasi dan mencegah pengulangan kesalahan."},
+{q:"Makna kata 'inheren' paling tepat adalah …",c:["tambahan","melekat secara alami","dipaksakan","sementara","bersyarat"],a:1,e:"Inheren berarti melekat secara alamiah dan menjadi bagian yang tidak terpisahkan."},
+{q:"Hubungan makna: AKURAT : DATA = … : PROSEDUR",c:["tepat","lengkap","baku","tertulis","resmi"],a:2,e:"Data harus akurat, sementara prosedur harus baku agar dapat dijalankan secara konsisten."},
+{q:"Istilah 'mitigasi risiko' berarti …",c:["mengalihkan risiko","menghilangkan seluruh risiko","mengurangi dampak risiko","mengabaikan risiko","menyembunyikan risiko"],a:2,e:"Mitigasi risiko bertujuan mengurangi dampak negatif yang mungkin terjadi."},
+{q:"Pernyataan yang bersifat deduktif adalah …",c:["Beberapa pegawai disiplin, maka semua pegawai disiplin.","Semua aturan mengikat, kebijakan ini adalah aturan, maka kebijakan ini mengikat.","Sebagian kebijakan efektif, jadi kebijakan ini efektif.","Data dikumpulkan, lalu dianalisis, kemudian disimpulkan.","Jika hujan deras, jalan basah, hari ini jalan basah."],a:1,e:"Deduktif berarti penarikan kesimpulan dari pernyataan umum ke khusus."},
+{q:"Kata 'kontradiktif' paling dekat maknanya dengan …",c:["sejalan","berlawanan","netral","konsisten","sinkron"],a:1,e:"Kontradiktif berarti saling bertentangan atau berlawanan."},
+{q:"Dalam kalimat resmi, penggunaan frasa 'yang mana' sebaiknya …",c:["diperbanyak","dihindari","digarisbawahi","diulang","dipertahankan"],a:1,e:"Dalam bahasa baku, frasa 'yang mana' sebaiknya dihindari karena tidak efektif."},
+{q:"Makna implisit dalam kalimat adalah …",c:["makna tersurat","makna tambahan","makna tersirat","makna ganda","makna kabur"],a:2,e:"Implisit berarti makna yang tidak dinyatakan secara langsung."},
+{q:"Hubungan makna: REGULASI : KEPATUHAN = … : KUALITAS",c:["pengawasan","standar","evaluasi","implementasi","sanksi"],a:1,e:"Kepatuhan muncul karena regulasi, sedangkan kualitas dicapai melalui standar."},
+{q:"Kata 'apropriasi' dalam konteks anggaran berarti …",c:["penyalahgunaan","pengalokasian resmi","penghapusan dana","penundaan","penambahan sepihak"],a:1,e:"Apropriasi berarti pengalokasian dana secara resmi melalui mekanisme anggaran."},
+{q:"Pernyataan yang paling rasional adalah …",c:["Semakin banyak aturan, semakin sedikit pelanggaran tanpa pengecualian.","Kebijakan efektif selalu menghasilkan dampak positif.","Data yang valid menjadi dasar pengambilan keputusan.","Semua masalah dapat diselesaikan dengan regulasi.","Pengawasan ketat pasti menurunkan kinerja."],a:2,e:"Keputusan rasional didasarkan pada data yang valid dan dapat dipercaya."},
+{q:"Jika semua kebijakan strategis dievaluasi dan kebijakan A adalah kebijakan strategis, maka …",c:["kebijakan A tidak dievaluasi","kebijakan A mungkin dievaluasi","kebijakan A dievaluasi","sebagian kebijakan tidak dievaluasi","tidak dapat disimpulkan"],a:2,e:"Silogisme: semua → anggota termasuk."},
+{q:"Hubungan makna: TRANSPARAN : PENGAWASAN = … : KINERJA",c:["target","indikator","evaluasi","sanksi","prosedur"],a:1,e:"Kinerja dinilai melalui indikator."},
+{q:"Pernyataan implikatif yang BENAR adalah …",c:["Jika hujan, maka basah. Basah terjadi, maka hujan.","Jika aturan ditaati, maka tertib. Tertib terjadi, maka aturan ditaati.","Jika data valid, keputusan rasional. Data valid, maka keputusan rasional.","Jika efisien, maka cepat. Cepat, maka efisien.","Jika disiplin, maka sukses. Sukses, maka disiplin."],a:2,e:"Implikasi satu arah yang logis."},
+{q:"Kata yang bermakna paling netral adalah …",c:["mengklaim","menuduh","melaporkan","memaksa","menyangkal"],a:2,e:"Melaporkan bersifat netral dibandingkan kata lainnya."},
+{q:"Tujuan utama standardisasi prosedur adalah …",c:["mempercepat semua proses","menyamakan hasil tanpa variasi","menjamin konsistensi pelaksanaan","menghilangkan evaluasi","membatasi inovasi"],a:2,e:"Standar menjaga konsistensi pelaksanaan."},
+{q:"Makna kontekstual kata 'intervensi' dalam kebijakan adalah …",c:["campur tangan","pengawasan","pelaporan","evaluasi","penghapusan"],a:0,e:"Intervensi berarti campur tangan pihak tertentu."},
+{q:"Hubungan sebab-akibat yang tepat adalah …",c:["Pengawasan dikurangi sehingga akuntabilitas meningkat.","Evaluasi dihilangkan agar kualitas terjaga.","Data dianalisis sehingga keputusan lebih tepat.","Prosedur dilanggar agar fleksibel.","Standar diturunkan supaya mutu naik."],a:2,e:"Analisis data meningkatkan ketepatan keputusan."},
+{q:"Kata 'sinkron' paling tepat dipadankan dengan …",c:["selaras","berlawanan","terpisah","acak","terhambat"],a:0,e:"Sinkron berarti selaras atau sejalan."},
+{q:"Pernyataan generalisasi yang sah adalah …",c:["Satu kasus gagal, maka semua gagal.","Beberapa data salah, maka semua data salah.","Banyak bukti mendukung, maka kesimpulan menguat.","Satu aturan dilanggar, maka sistem rusak.","Satu keberhasilan menjamin keberhasilan."],a:2,e:"Generalisasi membutuhkan data pendukung yang cukup."},
+{q:"Makna kata 'eskatologis' paling dekat dengan …",c:["akhir","awal","sementara","proses","tahapan"],a:0,e:"Eskatologis berkaitan dengan akhir atau tujuan akhir."},
+{q:"Jika tidak semua laporan valid dan laporan B adalah laporan, maka …",c:["laporan B pasti tidak valid","laporan B pasti valid","laporan B mungkin tidak valid","semua laporan tidak valid","tidak ada laporan valid"],a:2,e:"Pernyataan 'tidak semua' membuka kemungkinan untuk valid atau tidak valid."},
+{q:"Padanan kata 'parsial' adalah …",c:["menyeluruh","sebagian","lengkap","total","utuh"],a:1,e:"Parsial berarti sebagian atau tidak menyeluruh."},
+{q:"Tujuan utama audit adalah …",c:["menghukum","menilai kepatuhan","menghambat kerja","mencari kesalahan","mengurangi anggaran"],a:1,e:"Audit menilai kepatuhan terhadap standar yang ada."},
+{q:"Makna logis kalimat: 'Tanpa data, kebijakan berisiko.' adalah …",c:["Data menghilangkan risiko","Kebijakan selalu berisiko","Data mengurangi risiko kebijakan","Risiko tidak terkait data","Kebijakan tidak butuh data"],a:2,e:"Data berfungsi sebagai alat mitigasi risiko."},
+{q:"Kata yang menunjukkan sikap objektif adalah …",c:["berprasangka","emosional","berimbang","memihak","reaktif"],a:2,e:"Objektif berarti menilai secara berimbang."},
+{q:"Pernyataan analogis yang tepat adalah …",c:["Aturan adalah beban seperti batu.","Data bagi kebijakan seperti kompas bagi pelaut.","Prosedur seperti rantai.","Evaluasi ibarat hambatan.","Pengawasan seperti tembok."],a:1,e:"Analogi petunjuk arah."},
+{q:"Kata 'final' dalam administrasi berarti …",c:["sementara","dapat diubah","bersifat akhir","dipertimbangkan","opsional"],a:2,e:"Final berarti keputusan akhir."},
+{q:"Jika semua standar dipenuhi maka mutu terjaga. Standar dipenuhi. Maka …",c:["mutu tidak terjaga","mutu mungkin terjaga","mutu terjaga","sebagian mutu terjaga","tidak dapat disimpulkan"],a:2,e:"Kesimpulan logis yang valid."},
+{q:"Istilah 'akselerasi' paling tepat dipasangkan dengan …",c:["perlambatan","percepatan","penghentian","pengurangan","stagnasi"],a:1,e:"Akselerasi berarti percepatan."},
+{q:"Makna kata 'kontinjensi' adalah …",c:["kepastian","kemungkinan kondisi tertentu","keharusan","ketetapan","penolakan"],a:1,e:"Kontinjensi adalah rencana untuk kemungkinan tertentu."},
+{q:"Tujuan utama regulasi adalah …",c:["membatasi semua aktivitas","menciptakan keteraturan","menghilangkan kebebasan","menghambat inovasi","mengganti kebijakan"],a:1,e:"Regulasi menciptakan ketertiban."},
+{q:"Jika sebagian pegawai kompeten dan Andi pegawai, maka …",c:["Andi pasti kompeten","Andi pasti tidak kompeten","Andi mungkin kompeten","semua pegawai kompeten","tidak ada pegawai kompeten"],a:2,e:"Status Andi belum dapat dipastikan sepenuhnya (mungkin)."},
+{q:"Kata 'ambiguitas' bermakna …",c:["kejelasan","ketegasan","ketaksaan","kepastian","ketepatan"],a:2,e:"Ambiguitas berarti makna ganda atau ketaksaan."},
+{q:"Hubungan makna: EVALUASI : PERBAIKAN = … : PENCEGAHAN",c:["analisis","monitoring","mitigasi","regulasi","pelaporan"],a:2,e:"Mitigasi dilakukan untuk pencegahan dampak buruk."},
+{q:"Makna kontekstual 'interdependen' adalah …",c:["mandiri","saling bergantung","terpisah","bertentangan","berurutan"],a:1,e:"Interdependen berarti saling ketergantungan."},
+{q:"Jika kebijakan tidak berbasis data maka risikonya tinggi. Kebijakan ini tidak berbasis data. Maka …",c:["risikonya rendah","risikonya tinggi","tidak berisiko","berbasis data","tidak dapat disimpulkan"],a:1,e:"Logika sebab-akibat langsung."},
+{q:"Kata 'substantif' paling tepat bermakna …",c:["formal","utama","tambahan","sementara","pelengkap"],a:1,e:"Substantif berarti inti atau bagian utama."},
+{q:"Pernyataan yang konsisten adalah …",c:["Aturan penting tetapi tidak perlu ditaati.","Evaluasi dilakukan namun hasilnya diabaikan.","Data dianalisis sebelum keputusan dibuat.","Prosedur ada agar dilanggar.","Pengawasan menghambat kualitas."],a:2,e:"Analisis mendahului keputusan adalah pola konsisten."},
+{q:"Jika semua pegawai wajib hadir dan Andi adalah pegawai, maka …",c:["Andi tidak hadir","Andi mungkin hadir","Andi wajib hadir","Sebagian pegawai absen","Tidak dapat disimpulkan"],a:2,e:"Universal berlaku untuk semua anggota."},
+{q:"Makna kata 'prasyarat' paling tepat adalah …",c:["akibat","syarat awal","tujuan","pengecualian","hasil"],a:1,e:"Prasyarat adalah syarat yang dipenuhi di awal."},
+{q:"Pernyataan yang mengandung penalaran sebab–akibat adalah …",c:["Ia rajin dan cerdas.","Program berjalan dan selesai.","Karena anggaran dipotong, kegiatan ditunda.","Data dikumpulkan serta disimpan.","Aturan dibuat dan disosialisasikan."],a:2,e:"Ada hubungan sebab (anggaran potong) dan akibat (tunda)."},
+{q:"Padanan kata 'relevan' adalah …",c:["menyimpang","sesuai","berlebihan","sementara","acak"],a:1,e:"Relevan berarti sesuai atau berkaitan."},
+{q:"Jika semua dokumen penting harus diarsipkan dan dokumen X penting, maka …",c:["dokumen X tidak diarsipkan","dokumen X mungkin diarsipkan","dokumen X harus diarsipkan","sebagian dokumen tidak diarsipkan","tidak dapat disimpulkan"],a:2,e:"Logika deduktif yang valid."},
+{q:"Makna kata 'konsekuen' dalam pengambilan keputusan adalah …",c:["berubah-ubah","konsisten terhadap prinsip","bersifat reaktif","tanpa pertimbangan","sementara"],a:1,e:"Konsekuen berarti konsisten terhadap tindakan."},
+{q:"Pernyataan yang menunjukkan penalaran induktif adalah …",c:["Semua aturan ditaati, maka sistem berjalan.","Setiap kebijakan harus dievaluasi.","Beberapa program berhasil, sehingga metode ini efektif.","Jika data valid maka keputusan tepat.","Aturan ini bersifat mengikat."],a:2,e:"Induktif menarik kesimpulan umum dari beberapa contoh."}
+];
+
+let current=0, answers=new Array(50).fill(null), submitted=false, remaining=2400, timer;
+
+function startExam(){
+    const name = document.getElementById('nameInput').value;
+    if(!name.trim()){ alert('Mohon isi nama Anda!'); return; }
+    document.getElementById('prescreen').style.display='none';
+    document.getElementById('examMain').style.display='flex';
+    renderNav();
+    showQ(0);
+    timer = setInterval(updateTimer, 1000);
+}
+
+function updateTimer(){
+    remaining--;
+    let m = Math.floor(remaining/60);
+    let s = remaining % 60;
+    document.getElementById('timer').innerText = `${String(m).padStart(2,'0')}:${String(s).padStart(2,'0')}`;
+    if(remaining<=0) finishExam();
+}
+
+function renderNav(){
+    let grid = document.getElementById('navGrid'); grid.innerHTML='';
+    for(let i=0; i<50; i++){
+        let btn = document.createElement('button');
+        btn.className = 'navbtn'; btn.id = 'nav'+i; btn.innerText = i+1;
+        btn.onclick = () => showQ(i);
+        grid.appendChild(btn);
+    }
+}
+
+function showQ(i){
+    current = i;
+    document.getElementById('qNo').innerText = i+1;
+    document.getElementById('qText').innerText = items[i].q;
+    let optDiv = document.getElementById('options'); optDiv.innerHTML='';
+    items[i].c.forEach((txt, idx) => {
+        let d = document.createElement('div');
+        d.className = 'opt' + (answers[i] === idx ? ' selected' : '');
+        d.innerHTML = `<b>${String.fromCharCode(65+idx)}.</b> ${txt}`;
+        d.onclick = () => {
+            if(!submitted){
+                answers[i] = idx;
+                document.getElementById('nav'+i).classList.add('answered');
+                showQ(i);
+                if(i<49) setTimeout(()=>showQ(i+1), 200);
+            }
+        };
+        optDiv.appendChild(d);
+    });
+    document.querySelectorAll('.navbtn').forEach(b => b.classList.remove('active'));
+    document.getElementById('nav'+i).classList.add('active');
+}
+
+function prevQ(){ if(current>0) showQ(current-1); }
+function nextQ(){ if(current<49) showQ(current+1); }
+
+function finishExam(){
+    if(!submitted && !confirm('Selesaikan ujian?')) return;
+    submitted = true; clearInterval(timer);
+    
+    // SKOR BULAT: (Benar / 50) * 100
+    let benar = answers.filter((val, i) => val === items[i].a).length;
+    let skorFinal = Math.round((benar / 50) * 100);
+    
+    document.getElementById('resName').innerText = document.getElementById('nameInput').value;
+    document.getElementById('resScore').innerText = skorFinal;
+    document.getElementById('stats').innerText = `Benar: ${benar} | Salah: ${50-benar}`;
+    
+    let pembArea = document.getElementById('pembahasanArea');
+    let h = '<h3 style="text-align:center;color:var(--primary);border-top:2px solid var(--accent);padding-top:20px;margin-top:30px">PEMBAHASAN SOAL</h3>';
+    items.forEach((it, i) => {
+        const isB = answers[i] === it.a;
+        h += `<div class="card" style="margin-top:15px; border-left:6px solid ${isB?'#16a34a':'#ef4444'}">
+            <div style="font-weight:800; color:var(--primary); margin-bottom:5px">SOAL ${i+1} [${isB?'BENAR':'SALAH'}]</div>
+            <p style="margin:0 0 10px 0">${it.q}</p>
+            <div style="font-size:13px; background:#f9f9f9; padding:10px; border-radius:8px">
+                <div><b>Jawaban Anda:</b> ${answers[i]!==null?String.fromCharCode(65+answers[i]):'Kosong'}</div>
+                <div style="color:#16a34a"><b>Kunci:</b> ${String.fromCharCode(65+it.a)}</div>
+                <div style="margin-top:8px; border-top:1px dashed #ccc; padding-top:8px; color:#555"><b>Analisis:</b> ${it.e}</div>
+            </div>
+        </div>`;
+    });
+    pembArea.innerHTML = h;
+    
+    document.getElementById('examMain').style.display='none';
+    document.getElementById('resultScreen').style.display='block';
+    window.scrollTo({top:0, behavior:'smooth'});
+}
+
+document.addEventListener('keydown', e => {
+    if (e.ctrlKey && (e.key==='c'||e.key==='u'||e.key==='i'||e.key==='s')) e.preventDefault();
+    if (e.keyCode == 123) e.preventDefault();
+});
+</script>
+</body>
+</html>

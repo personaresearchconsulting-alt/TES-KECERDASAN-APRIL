@@ -1,0 +1,152 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Portal CAT — Persona Research & Consulting</title>
+    <style>
+        :root {
+            --primary: #1a1a2e; /* Midnight Navy */
+            --accent: #c5a059;  /* Gold */
+            --ivory: #f8f7f2;   /* Ivory */
+            --text: #1a1a2e;
+        }
+
+        * { box-sizing: border-box; font-family: 'Segoe UI', sans-serif; }
+        
+        body { 
+            background: var(--ivory); 
+            margin: 0; 
+            display: flex; 
+            align-items: center; 
+            justify-content: center; 
+            height: 100vh; 
+            color: var(--text);
+            -webkit-user-select: none;
+            user-select: none;
+        }
+
+        .login-card {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+            border: 1px solid rgba(197, 160, 89, 0.3);
+            width: 100%;
+            max-width: 400px;
+            text-align: center;
+        }
+
+        .logo-circle {
+            width: 70px;
+            height: 70px;
+            background: var(--primary);
+            color: var(--accent);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 800;
+            font-size: 24px;
+            margin: 0 auto 20px;
+            border: 2px solid var(--accent);
+        }
+
+        h1 { font-size: 18px; margin: 0; letter-spacing: 1px; color: var(--primary); }
+        p { font-size: 12px; color: #666; margin-bottom: 25px; }
+
+        input {
+            width: 100%;
+            padding: 15px;
+            margin-bottom: 15px;
+            border: 1px solid #ddd;
+            border-radius: 10px;
+            text-align: center;
+            font-size: 16px;
+            outline: none;
+            transition: 0.3s;
+        }
+
+        input:focus { border-color: var(--accent); box-shadow: 0 0 5px rgba(197,160,89,0.2); }
+
+        .btn-access {
+            background: var(--primary);
+            color: var(--accent);
+            border: 1px solid var(--accent);
+            padding: 15px;
+            width: 100%;
+            border-radius: 10px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: 0.3s;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .btn-access:hover { background: #252545; }
+
+        .footer-info {
+            margin-top: 25px;
+            font-size: 10px;
+            color: #999;
+            line-height: 1.5;
+        }
+
+        #error-msg { color: #ef4444; font-size: 12px; margin-bottom: 10px; display: none; }
+    </style>
+</head>
+<body>
+
+<div class="login-card">
+    <div class="logo-circle">PRC</div>
+    <h1>PERSONA RESEARCH</h1>
+    <p>Premium Assessment Portal</p>
+
+    <div id="error-msg">Password salah atau akses sudah berakhir!</div>
+    
+    <input type="password" id="passInput" placeholder="Masukkan Access Code">
+    <button class="btn-access" onclick="verifyAccess()">Buka Akses</button>
+
+    <div class="footer-info">
+        WA: 0877 425 5786<br>
+        Akses Berakhir: 01 Juli 2026
+    </div>
+</div>
+
+<script>
+    function verifyAccess() {
+        const pass = document.getElementById('passInput').value;
+        const error = document.getElementById('error-msg');
+        
+        // Pengaturan Tanggal Expired: 1 Juli 2026
+        const expiryDate = new Date('2026-07-01T23:59:59');
+        const today = new Date();
+
+        if (today > expiryDate) {
+            error.innerText = "Masa berlaku link ini telah berakhir (Expired).";
+            error.style.display = "block";
+            return;
+        }
+
+        if (pass === "persona05") {
+            // Silakan ganti URL di bawah ini dengan file modul tujuan Anda
+            window.location.href = "kecerdasanmixA2.html"; 
+        } else {
+            error.innerText = "Password tidak valid!";
+            error.style.display = "block";
+        }
+    }
+
+    // Mencegah klik kanan dan inspect element dasar
+    document.addEventListener('contextmenu', event => event.preventDefault());
+    document.onkeydown = function(e) {
+        if(e.keyCode == 123) return false;
+        if(e.ctrlKey && e.shiftKey && e.keyCode == 'I'.charCodeAt(0)) return false;
+        if(e.ctrlKey && e.shiftKey && e.keyCode == 'C'.charCodeAt(0)) return false;
+        if(e.ctrlKey && e.shiftKey && e.keyCode == 'J'.charCodeAt(0)) return false;
+        if(e.ctrlKey && e.keyCode == 'U'.charCodeAt(0)) return false;
+    }
+</script>
+
+</body>
+</html>

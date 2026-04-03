@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SIMULASI CAT - Persona Research & Consulting</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf-autotable/3.5.28/jspdf.plugin.autotable.min.js"></script>
+    
+    <style>
+        :root { --primary: #1a1a2e; --accent: #c5a059; --bg: #f4f4f4; --white: #ffffff; --success: #27ae60; --danger: #e74c3c; }
+        * { box-sizing: border-box; -webkit-user-select: none; user-select: none; }
+        
+        body { 
+            font-family: 'Segoe UI', Tahoma, sans-serif; 
+            background: var(--bg); 
+            margin: 0; 
+            padding: 0;
+            display: flex; 
+            flex-direction: column; 
+            min-height: 100vh;
+        }
+
+        header { 
+            background: var(--primary); 
+            color: var(--accent); 
+            padding: 8px 15px; 
+            display: flex; 
+            justify-content: space-between; 
+            align-items: center; 
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .brand { font-weight: 800; font-size: 13px; letter-spacing: 1px; }
+        #timer { font-size: 20px; font-weight: 800; }
+
+        /* Container Soal & Jawaban (Satu Layar) */
+        .quiz-container { 
+            width: 100%; 
+            max-width: 800px; 
+            margin: 10px auto; 
+            padding: 0 15px;
+            flex: 1;
+        }
+
+        .card { 
+            background: var(--white); 
+            padding: 20px; 
+            border-radius: 10px; 
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            border-top: 5px solid var(--primary);
+        }
+
+        .q-meta { font-size: 11px; font-weight: 800; color: var(--accent); margin-bottom: 8px; }
+        .q-text { font-size: 19px; font-weight: 700; margin-bottom: 20px; line-height: 1.3; color: #000; }
+
+        .opt-grid { display: grid; gap: 8px; }
+        .opt { 
+            display: flex; 
+            align-items: center; 
+            padding: 12px 15px; 
+            border: 1.5px solid #eee; 
+            border-radius: 8px; 
+            cursor: pointer; 
+            font-size: 15px; 
+            background: #fff; 
+        }
+        .opt.selected { background: var(--primary); color: var(--accent); border-color: var(--primary); }
+        .opt b { margin-right: 12px; width: 20px; color: var(--accent); }
+
+        /* Navigasi di Bawah (Scroll Down) */
+        .nav-section { background: #e9e9e9; padding: 20px 15px; border-top: 1px solid #ddd; margin-top: 20px; }
+        .nav-wrap { max-width: 800px; margin: 0 auto; }
+        .nav-grid { display: grid; grid-template-columns: repeat(10, 1fr); gap: 5px; margin-bottom: 15px; }
+        .nav-btn { background: #fff; border: 1px solid #ccc; font-size: 12px; padding: 8px 0; border-radius: 5px; cursor: pointer; text-align: center; font-weight: bold; }
+        .nav-btn.active { border: 2px solid var(--primary); }
+        .nav-btn.filled { background: var(--primary); color: var(--accent); border-color: var(--primary); }
+
+        .action-btns { display: flex; gap: 10px; }
+        .btn { flex: 1; padding: 15px; border-radius: 8px; border: none; cursor: pointer; font-weight: 800; font-size: 14px; text-transform: uppercase; }
+        .btn-prev { background: #bbb; color: #fff; }
+        .btn-next { background: var(--primary); color: var(--accent); }
+        .btn-finish { background: var(--success); color: white; }
+
+        /* Halaman Hasil & Pembahasan */
+        #result-screen { display: none; width: 100%; max-width: 800px; margin: 20px auto; padding: 15px; }
+        .score-banner { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin-bottom: 20px; }
+        .score-box { background: var(--primary); color: var(--accent); padding: 15px; border-radius: 8px; text-align: center; font-weight: bold; }
+        .pembahasan-item { background: white; padding: 15px; border-radius: 8px; margin-bottom: 10px; border-left: 5px solid #ddd; }
+        .pembahasan-item.benar { border-left-color: var(--success); }
+        .pembahasan-item.salah { border-left-color: var(--danger); }
+
+        #login-page { position: fixed; inset: 0; background: var(--primary); display: flex; align-items: center; justify-content: center; z-index: 1000; padding: 20px; }
+        .login-card { background: var(--white); padding: 30px; border-radius: 12px; width: 100%; max-width: 400px; text-align: center; }
+
+        @media (max-width: 600px) {
+            .nav-grid { grid-template-columns: repeat(5, 1fr); }
+            .q-text { font-size: 17px; }
+        }
+    </style>
+</head>
+<body oncontextmenu="return false">
+
+<div id="login-page">
+    <div class="login-card">
+        <h2 style="color:var(--primary); margin:0;">PERSONA RESEARCH & CONSULTING</h2>
+        <p style="font-size:12px; color:#888; margin-bottom:20px;">PORTAL SIMULASI CAT KECERDASAN</p>
+        <input type="text" id="username" placeholder="Nama Lengkap" style="width:100%; padding:12px; margin-bottom:20px; border:1px solid #ddd; border-radius:6px; text-align:center;">
+        <button class="btn btn-next" style="width: 100%;" onclick="startTest()">MULAI TES</button>
+    </div>
+</div>
+
+<header id="quiz-header">
+    <div class="brand">PERSONA RESEARCH & CONSULTING</div>
+    <div id="timer">45:00</div>
+</header>
+
+<div class="quiz-container" id="exam-screen">
+    <div class="card">
+        <div class="q-meta">NOMOR SOAL: <span id="q-num-top">1</span> / 50</div>
+        <div class="q-text" id="q-text">Sedang memuat pertanyaan...</div>
+        <div class="opt-grid" id="opt-container"></div>
+    </div>
+</div>
+
+<div class="nav-section" id="nav-area">
+    <div class="nav-wrap">
+        <div class="nav-grid" id="nav-grid"></div>
+        <div class="action-btns">
+            <button class="btn btn-prev" onclick="move(-1)">KEMBALI</button>
+            <button class="btn btn-next" id="next-btn" onclick="move(1)">LANJUT</button>
+            <button class="btn btn-finish" id="finish-btn" style="display:none;" onclick="endTest()">SELESAI</button>
+        </div>
+    </div>
+</div>
+
+<div id="result-screen">
+    <h2 style="text-align:center; color:var(--primary)">HASIL EVALUASI</h2>
+    <p id="res-name" style="text-align:center; font-weight:bold;"></p>
+    <div class="score-banner" id="score-banner"></div>
+    <button class="btn btn-next" style="width:100%; margin-bottom:20px; background:var(--accent); color:var(--primary)" onclick="downloadPDF()">DOWNLOAD PDF HASIL</button>
+    <div id="pembahasan-list"></div>
+    <button class="btn btn-prev" style="width:100%; margin-top:20px;" onclick="location.reload()">KEMBALI KE AWAL</button>
+</div>
+
+<script>
+    const questions = [
+        {q: "KISI-KISI =", o: ["Terali", "Pola", "Alat", "Panduan", "Bentuk"], a: 0, e: "Kisi-kisi adalah kayu atau besi yang dipasang berjajar atau bersilang (terali)."},
+        {q: "RESIDU =", o: ["Hasil", "Sisa", "Proses", "Zat", "Ampas"], a: 1, e: "Residu adalah ampas atau sisa dari suatu proses penyaringan atau reaksi kimia."},
+        {q: "VIRTUAL =", o: ["Nyata", "Maya", "Impian", "Palsu", "Bayangan"], a: 1, e: "Virtual didefinisikan sebagai sesuatu yang nyata secara fungsional namun bersifat maya."},
+        {q: "KONTEMPORER =", o: ["Klasik", "Lama", "Masa Kini", "Abadi", "Kuno"], a: 2, e: "Kontemporer berarti pada waktu yang sama atau pada masa kini (modern)."},
+        {q: "EKSKAVASI =", o: ["Pengeboran", "Penggalian", "Penanaman", "Penyiraman", "Pengangkutan"], a: 1, e: "Ekskavasi adalah proses penggalian tempat yang mengandung benda purbakala."},
+        {q: "INSINUASI =", o: ["Tuduhan", "Sindiran", "Saran", "Perasaan", "Harapan"], a: 1, e: "Insinuasi adalah sindiran atau tuduhan tidak terang-terangan."},
+        {q: "AMBIGU =", o: ["Jelas", "Pasti", "Bermakna Ganda", "Satu Arti", "Terarah"], a: 2, e: "Ambigu berarti mempunyai makna lebih dari satu sehingga menimbulkan keraguan."},
+        {q: "PROMOTOR =", o: ["Penganjur", "Pemimpin", "Pesaing", "Pengikut", "Penjamin"], a: 0, e: "Promotor adalah penganjur atau pendorong suatu usaha/pertunjukan."},
+        {q: "FISIOLOGI =", o: ["Ilmu Tanaman", "Fungsi Tubuh", "Penyakit", "Tanah", "Hewan"], a: 1, e: "Fisiologi adalah cabang biologi tentang fungsi dan kegiatan zat hidup (organ tubuh)."},
+        {q: "REKONSILIASI =", o: ["Perpisahan", "Perdamaian", "Perjanjian", "Persatuan", "Pertemuan"], a: 1, e: "Rekonsiliasi adalah pemulihan hubungan persahabatan ke keadaan semula."},
+        {q: "NOMADIK ><", o: ["Pindah", "Liar", "Menetap", "Mapan", "Kuno"], a: 2, e: "Nomadik berarti berpindah-pindah. Lawan katanya adalah Menetap."},
+        {q: "EPILOG ><", o: ["Dialog", "Monolog", "Prolog", "Narasi", "Sinopsis"], a: 2, e: "Epilog adalah bagian penutup. Lawan katanya adalah Prolog (pembukaan)."},
+        {q: "PROMINEN ><", o: ["Terkemuka", "Biasa", "Rendah", "Mewah", "Cerdas"], a: 1, e: "Prominen berarti menonjol atau terkemuka. Lawan katanya adalah Biasa."},
+        {q: "SKEPTIS ><", o: ["Ragu", "Yakin", "Curiga", "Takut", "Netral"], a: 1, e: "Skeptis berarti kurang percaya atau ragu-ragu. Lawan katanya adalah Yakin."},
+        {q: "ELASTIS ><", o: ["Lentur", "Kaku", "Lunak", "Cair", "Plastik"], a: 1, e: "Elastis berarti lentur. Lawan katanya adalah Kaku."},
+        {q: "ABSTRAK ><", o: ["Nyata", "Maya", "Semu", "Khayalan", "Gaib"], a: 0, e: "Abstrak tidak berwujud/maya. Lawan katanya adalah Nyata."},
+        {q: "SPORADIS ><", o: ["Jarang", "Sering", "Kadang", "Lama", "Berhenti"], a: 1, e: "Sporadis berarti tidak tentu. Lawan katanya adalah Sering."},
+        {q: "HIGIENIS ><", o: ["Bersih", "Sehat", "Kotor", "Bening", "Murni"], a: 2, e: "Higienis berarti bersih dan bebas penyakit. Lawan katanya adalah Kotor."},
+        {q: "CANGGIH ><", o: ["Modern", "Kompleks", "Sederhana", "Sulit", "Kuno"], a: 2, e: "Canggih berarti rumit/modern. Lawan katanya adalah Sederhana."},
+        {q: "ARTIFISIAL ><", o: ["Buatan", "Palsu", "Alami", "Seni", "Murni"], a: 2, e: "Artifisial berarti buatan. Lawan katanya adalah Alami."},
+        {q: "MOBIL : BENSIN = PELARI :", o: ["Makanan", "Sepatu", "Lintasan", "Oksigen", "Air"], a: 0, e: "Mobil butuh bensin sebagai sumber energi, pelari butuh makanan."},
+        {q: "GENTENG : TANAH LIAT = JENDELA :", o: ["Pasir", "Kaca", "Kayu", "Besi", "Lantai"], a: 1, e: "Bahan dasar genteng adalah tanah liat, jendela adalah kaca."},
+        {q: "SIANG : MATAHARI = MALAM :", o: ["Bintang", "Gelap", "Bulan", "Lampu", "Tidur"], a: 2, e: "Siang hari diterangi matahari, malam hari diterangi bulan."},
+        {q: "DOKTER : PASIEN = GURU :", o: ["Sekolah", "Buku", "Ilmu", "Murid", "Kelas"], a: 3, e: "Dokter menangani pasien, guru mendidik murid."},
+        {q: "KAYU : SERUT = PADI :", o: ["Sawah", "Karung", "Giling", "Beras", "Petani"], a: 2, e: "Kayu diproses dengan diserut, padi diproses dengan digiling."},
+        {q: "HUJAN : AIR = PETIR :", o: ["Guruh", "Cahaya", "Bunyi", "Mendung", "Kilat"], a: 1, e: "Hujan menghasilkan air, petir menghasilkan cahaya (kilat)."},
+        {q: "SARUNG TANGAN : TANGAN = KAOS KAKI :", o: ["Sepatu", "Lari", "Kaki", "Jari", "Lantai"], a: 2, e: "Sarung tangan dipakai di tangan, kaos kaki di kaki."},
+        {q: "ES : DINGIN = GULA :", o: ["Pasir", "Putih", "Manis", "Semut", "Air"], a: 2, e: "Sifat es adalah dingin, sifat gula adalah manis."},
+        {q: "PESAWAT : PILOT = KERETA API :", o: ["Sopir", "Masinis", "Nahkoda", "Kondektur", "Masinis"], a: 1, e: "Pesawat dikemudikan pilot, kereta api oleh masinis."},
+        {q: "HARI : MINGGU = BULAN :", o: ["Tahun", "Kalender", "Waktu", "Tanggal", "Masa"], a: 0, e: "Kumpulan hari membentuk minggu, kumpulan bulan membentuk tahun."},
+        {q: "Semua polisi mahir menembak. Sebagian pria adalah polisi.", o: ["Semua pria mahir menembak", "Sebagian pria mahir menembak", "Polisi adalah pria", "Pria harus jadi polisi", "Pria tidak mahir menembak"], a: 1, e: "Karena sebagian pria adalah polisi, maka sebagian pria mahir menembak."},
+        {q: "Andi lebih tinggi dari Budi. Budi lebih pendek dari Coki. Coki lebih tinggi dari Andi. Siapa terpendek?", o: ["Andi", "Budi", "Coki", "Andi & Budi", "Semua sama"], a: 1, e: "Urutan: Coki > Andi > Budi. Jadi Budi adalah yang terpendek."},
+        {q: "Jika hari ini hujan, jalanan basah. Hari ini jalanan tidak basah.", o: ["Hari ini hujan", "Hari ini mendung", "Hari ini tidak hujan", "Hujan berhenti", "Jalanan rusak"], a: 2, e: "Jika P->Q, dan tidak Q, maka tidak P (Hari ini tidak hujan)."},
+        {q: "Semua buah mengandung vitamin. Apel adalah buah.", o: ["Apel mengandung vitamin", "Vitamin ada di apel", "Buah itu apel", "Apel manis", "Apel tidak sehat"], a: 0, e: "Apel adalah buah, maka apel pasti mengandung vitamin."},
+        {q: "Semua mamalia menyusui. Paus adalah mamalia.", o: ["Paus ikan", "Paus menyusui", "Ikan menyusui", "Paus hidup di air", "Semua salah"], a: 1, e: "Paus adalah mamalia, maka paus menyusui."},
+        {q: "Sebagian menteri sarjana. Semua sarjana pintar.", o: ["Semua menteri sarjana", "Sebagian menteri pintar", "Menteri bukan sarjana", "Dokter itu menteri", "Semua menteri pintar"], a: 1, e: "Menteri yang sarjana pasti pintar, maka sebagian menteri pintar."},
+        {q: "Baju merah > biru. Biru > hijau. Maka baju termahal adalah:", o: ["Biru", "Hijau", "Merah", "Semua sama", "Tidak tahu"], a: 2, e: "Merah > Biru > Hijau. Termahal adalah merah."},
+        {q: "Jika nilai bagus, maka lulus. Susi tidak lulus.", o: ["Susi pintar", "Susi malas", "Nilai Susi tidak bagus", "Susi ikut remidial", "Susi sedih"], a: 2, e: "Susi tidak lulus berarti nilainya tidak bagus (Modus Tollens)."},
+        {q: "Semua siswa memakai seragam. Dika memakai kaos.", o: ["Dika bukan siswa", "Dika siswa rajin", "Kaos itu seragam", "Dika di sekolah", "Semua salah"], a: 0, e: "Dika tidak berseragam, maka dia bukan siswa."},
+        {q: "Lampu menyala jika kabel terhubung. Lampu mati.", o: ["Kabel putus", "Kabel terhubung", "Listrik padam", "Lampu rusak", "Kabel tidak terhubung"], a: 4, e: "Lampu mati menunjukkan syarat menyala (kabel terhubung) tidak terpenuhi."},
+        {q: "2, 4, 8, 16, 32, ...", o: ["48", "60", "64", "70", "80"], a: 2, e: "Pola perkalian dua (x2). 32 x 2 = 64."},
+        {q: "1, 4, 9, 16, 25, ...", o: ["30", "35", "36", "40", "49"], a: 2, e: "Deret bilangan kuadrat (1², 2², 3², 4², 5², 6²=36)."},
+        {q: "100, 90, 80, 70, 60, ...", o: ["55", "50", "45", "40", "35"], a: 1, e: "Pola pengurangan sepuluh (-10)."},
+        {q: "3, 6, 12, 24, 48, ...", o: ["60", "72", "84", "96", "100"], a: 3, e: "Pola perkalian dua (x2). 48 x 2 = 96."},
+        {q: "2, 3, 5, 8, 13, ...", o: ["18", "20", "21", "25", "30"], a: 2, e: "Deret Fibonacci: 8+13 = 21."},
+        {q: "617 adalah 50% dari", o: ["1234", "1324", "1432", "1243", "1342"], a: 0, e: "617 x 2 = 1234."},
+        {q: "Berapakah 25% dari 200?", o: ["40", "50", "60", "70", "80"], a: 1, e: "200 / 4 = 50."},
+        {q: "A, C, E, G, ...", o: ["H", "I", "J", "K", "L"], a: 1, e: "Lompat satu huruf: A(b)C(d)E(f)G(h)I."},
+        {q: "Harga 5 buku 25.000. Harga 8 buku adalah", o: ["35.000", "40.000", "45.000", "50.000", "30.000"], a: 1, e: "Harga per buku 5.000. 8 x 5.000 = 40.000."},
+        {q: "1 jam + 20 menit =", o: ["60 menit", "80 menit", "100 menit", "120 menit", "140 menit"], a: 1, e: "60 + 20 = 80 menit."}
+    ];
+
+    let current = 0, answers = new Array(50).fill(null), timer, timeLeft = 2700, pName = "";
+
+    function startTest() {
+        pName = document.getElementById('username').value;
+        if(!pName) return alert("Masukkan Nama!");
+        document.getElementById('login-page').style.display = 'none';
+        renderNav(); showQ();
+        timer = setInterval(() => {
+            timeLeft--;
+            let m = Math.floor(timeLeft/60), s = timeLeft%60;
+            document.getElementById('timer').innerText = `${m.toString().padStart(2,'0')}:${s.toString().padStart(2,'0')}`;
+            if(timeLeft <= 0) endTest();
+        }, 1000);
+    }
+
+    function renderNav() {
+        const grid = document.getElementById('nav-grid'); grid.innerHTML = '';
+        questions.forEach((_, i) => {
+            const b = document.createElement('div');
+            b.className = 'nav-btn' + (answers[i] !== null ? ' filled' : '');
+            b.id = 'nav-' + i; b.innerText = i + 1;
+            b.onclick = () => { current = i; showQ(); window.scrollTo(0,0); };
+            grid.appendChild(b);
+        });
+    }
+
+    function showQ() {
+        const q = questions[current];
+        document.getElementById('q-num-top').innerText = current + 1;
+        document.getElementById('q-text').innerText = q.q;
+        const container = document.getElementById('opt-container'); container.innerHTML = '';
+        q.o.forEach((txt, i) => {
+            const div = document.createElement('div');
+            div.className = 'opt' + (answers[current] === i ? ' selected' : '');
+            div.innerHTML = `<b>${String.fromCharCode(65+i)}.</b> ${txt}`;
+            div.onclick = () => {
+                answers[current] = i;
+                document.getElementById('nav-' + current).classList.add('filled');
+                showQ();
+                if(current < 49) setTimeout(() => move(1), 300);
+            };
+            container.appendChild(div);
+        });
+        document.querySelectorAll('.nav-btn').forEach(el => el.classList.remove('active'));
+        document.getElementById('nav-' + current).classList.add('active');
+        document.getElementById('finish-btn').style.display = (current === 49) ? 'block' : 'none';
+        document.getElementById('next-btn').style.display = (current === 49) ? 'none' : 'block';
+    }
+
+    function move(step) {
+        let t = current + step;
+        if(t >= 0 && t < 50) { current = t; showQ(); window.scrollTo(0,0); }
+    }
+
+    function endTest() {
+        if(!confirm("Kirim semua jawaban sekarang?")) return;
+        clearInterval(timer);
+        document.getElementById('exam-screen').style.display = 'none';
+        document.getElementById('nav-area').style.display = 'none';
+        document.getElementById('quiz-header').style.display = 'none';
+        document.getElementById('result-screen').style.display = 'block';
+
+        let correct = 0;
+        const list = document.getElementById('pembahasan-list');
+        list.innerHTML = '';
+        questions.forEach((q, i) => {
+            const isOk = answers[i] === q.a;
+            if(isOk) correct++;
+            list.innerHTML += `
+                <div class="pembahasan-item ${isOk ? 'benar' : 'salah'}">
+                    <div style="font-weight:800">No. ${i+1}: ${q.q}</div>
+                    <div style="font-size:13px; margin:5px 0">
+                        Kunci: <b>${String.fromCharCode(65+q.a)}</b> | 
+                        Jawab: <b>${answers[i] !== null ? String.fromCharCode(65+answers[i]) : '-'}</b>
+                    </div>
+                    <div style="font-size:12px; font-style:italic; color:#555"><b>Pembahasan:</b> ${q.e}</div>
+                </div>`;
+        });
+
+        document.getElementById('res-name').innerText = "PESERTA: " + pName.toUpperCase();
+        document.getElementById('score-banner').innerHTML = `
+            <div class="score-box">BENAR<br>${correct}</div>
+            <div class="score-box">SALAH<br>${50-correct}</div>
+            <div class="score-box" style="background:var(--accent); color:var(--primary)">SKOR<br>${correct*2}</div>`;
+        window.scrollTo(0,0);
+    }
+
+    function downloadPDF() {
+        const { jsPDF } = window.jspdf;
+        const doc = new jsPDF();
+        let correct = answers.filter((a, i) => a === questions[i].a).length;
+        
+        doc.setFontSize(16); doc.text("HASIL PSIKOTES PERSONA RESEARCH", 105, 15, { align: "center" });
+        doc.setFontSize(12); doc.text(`Nama: ${pName.toUpperCase()}`, 20, 25);
+        doc.text(`Skor Akhir: ${correct * 2}`, 20, 32);
+        
+        const rows = [];
+        questions.forEach((q, i) => {
+            rows.push([
+                i + 1,
+                q.q,
+                answers[i] !== null ? String.fromCharCode(65+answers[i]) : "-",
+                String.fromCharCode(65+q.a),
+                answers[i] === q.a ? "BENAR" : "SALAH"
+            ]);
+        });
+
+        doc.autoTable({
+            startY: 40,
+            head: [['No', 'Pertanyaan', 'Jawab', 'Kunci', 'Status']],
+            body: rows,
+            theme: 'striped',
+            headStyles: { fillStyle: '#1a1a2e' }
+        });
+
+        doc.save(`Hasil_${pName}.pdf`);
+    }
+</script>
+</body>
+</html>
